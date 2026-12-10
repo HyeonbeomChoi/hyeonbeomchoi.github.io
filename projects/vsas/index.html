@@ -5,40 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visual State-Attention Stagnation for Detecting and Escaping VLA Failures</title>
   <meta name="description" content="VSAS detects when a robot policy gets stuck. Amplified Visual State helps it escape, using one forward pass per decision and no additional training.">
-  <meta name="theme-color" content="#f8f9f6">
+  <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="style.css">
   <script defer src="rollouts.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="mast">
-    <div class="wrap">
-      <a class="wordmark" href="#main">VSAS</a>
-      <nav aria-label="Page sections"><a href="#rollouts">Rollouts</a><a href="#method">Method</a><a href="#results">Results</a></nav>
-    </div>
-  </header>
-
   <main id="main">
-    <section class="intro wrap" aria-labelledby="paper-title">
-      <h1 id="paper-title">Visual State-Attention Stagnation <span>for Detecting and Escaping VLA Failures</span></h1>
-      <p class="authors"><a href="https://hyeonbeomchoi.github.io/">Hyeonbeom Choi</a><a href="https://dcahn12.github.io/">Daechul Ahn</a><a href="https://twkang43.github.io/">Taewook Kang</a><a href="https://ppolon.github.io/">Jonghyun Choi</a></p>
+    <header class="intro wrap">
+      <h1>Visual State-Attention Stagnation for Detecting and Escaping VLA Failures</h1>
+      <p class="authors"><a href="https://hyeonbeomchoi.github.io/">Hyeonbeom Choi</a>, <a href="https://dcahn12.github.io/">Daechul Ahn</a>, <a href="https://twkang43.github.io/">Taewook Kang</a>, <a href="https://ppolon.github.io/">Jonghyun Choi</a></p>
       <p class="affiliation">Seoul National University</p>
-      <p class="lede">When a robot repeats an ineffective action, both its visual features and its attention can get stuck. We track these changes to detect failure and amplify subtle visual motion to help the robot recover.</p>
-      <a class="paper-link" href="assets/vsas-paper.pdf">Read the paper <span aria-hidden="true">↗</span></a>
+      <a class="paper-link" href="assets/vsas-paper.pdf">Paper (PDF)</a>
+    </header>
+
+    <section class="abstract" aria-labelledby="abstract-title">
+      <div class="wrap">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>A vision-language-action policy can get stuck repeating an action that makes little progress. We find that both its visual features and its action-related attention change little during these loops. We use this signal to detect failures and to steer the policy by amplifying subtle changes in its visual features. Both methods run without additional training and use one forward pass per decision.</p>
+      </div>
     </section>
 
-    <section class="viewer wrap" id="rollouts" aria-label="Qualitative rollouts">
-      <div class="switcher" aria-label="Choose a rollout" role="group" hidden>
-        <button type="button" aria-pressed="true" aria-controls="avs-rollout">Escape with AVS</button>
-        <button type="button" aria-pressed="false" aria-controls="vsas-rollout">Detect with VSAS</button>
-      </div>
-      <figure id="avs-rollout" class="rollout">
-        <video controls playsinline preload="none" poster="assets/avs-poster.jpg" aria-label="Baseline and AVS recovery rollouts" aria-describedby="avs-caption" width="1500" height="848">
-          <source src="videos/quali_avs.mp4" type="video/mp4">
-          <a href="videos/quali_avs.mp4">Download the AVS video</a>
-        </video>
-        <figcaption id="avs-caption"><strong>Escaping stagnation.</strong> Both runs share the same history up to the fork. Watch how attention shifts and the stagnation score falls when Amplified Visual State (AVS) is switched on.</figcaption>
+    <section class="section wrap" aria-labelledby="stagnation-title">
+      <h2 id="stagnation-title">Visual State-Attention Stagnation</h2>
+      <p>A blocked gripper or a near-zero action leaves the scene almost unchanged. On the next decision, the policy sees much the same scene, attends to the same regions, and can repeat the same ineffective action. We call this joint persistence <strong>Visual State-Attention Stagnation (VSAS)</strong>.</p>
+      <figure class="teaser">
+        <a href="assets/figure-1.jpg"><img src="assets/figure-1.jpg" width="1537" height="1550" alt="Two examples of ineffective actions above a diagram tracing the loop from an unchanged scene to repeated visual attention and action."></a>
+        <figcaption><b>Figure 1.</b> A repeated action can recreate the conditions that led the policy to choose it.</figcaption>
       </figure>
+    </section>
+
+    <section class="section wrap" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">Detecting and escaping stagnation</h2>
+      <p><strong>Detection.</strong> At each decision, we compare the visual features and attention with their recent history. When both change little, the stagnation score rises. The detector accumulates these scores and raises an alarm when stagnation persists.</p>
+      <p><strong>Recovery.</strong> Amplified Visual State (AVS) uses the previous decision’s score to amplify the difference between current visual features and their moving average. This helps the policy respond to small changes caused by its earlier attempts.</p>
+      <figure class="diagram">
+        <a href="assets/method.jpg"><img loading="lazy" src="assets/method.jpg" width="2900" height="1014" alt="A shared stagnation score feeds a cumulative failure detector and controls how much visual change is amplified before the policy predicts its next action."></a>
+        <figcaption><b>Figure 2.</b> The same score drives the failure alarm and controls the strength of AVS.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section wrap" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Experimental results</h2>
+      <table>
+        <caption class="sr-only">VSAS detection and AVS steering results</caption>
+        <thead><tr><th scope="col">Evaluation</th><th scope="col">Setting</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Failure detection</th><td>LIBERO-ID, four policies</td><td>98.8–99.4% AUROC</td></tr>
+          <tr><th scope="row">Task success with AVS</th><td>LIBERO-ID, four policies</td><td>+1.5–2.1 pp</td></tr>
+          <tr><th scope="row">Task success with AVS</th><td>LIBERO-Plus Long, π<sub>0.5</sub> / GR00T N1.7</td><td>+2.0 / +1.4 pp</td></tr>
+          <tr><th scope="row">Task success with AVS</th><td>Real UR10e, GR00T N1.7</td><td>49.0% → 65.6%</td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Gains are in percentage points (pp). Real-robot success is averaged over four tasks with 24 trials per task.</p>
+    </section>
+
+    <section class="section wrap" id="rollouts" aria-labelledby="rollouts-title">
+      <h2 id="rollouts-title">Qualitative rollouts</h2>
+      <div class="switcher" aria-label="Choose a rollout" role="group" hidden>
+        <button type="button" aria-pressed="true" aria-controls="vsas-rollout">Detect with VSAS</button>
+        <button type="button" aria-pressed="false" aria-controls="avs-rollout">Escape with AVS</button>
+      </div>
       <figure id="vsas-rollout" class="rollout">
         <video controls playsinline preload="none" poster="assets/vsas-poster.jpg" aria-label="Successful and stagnating rollouts across four policies" aria-describedby="vsas-caption" width="1500" height="848">
           <source src="videos/quali_vsas.mp4" type="video/mp4">
@@ -46,29 +73,16 @@
         </video>
         <figcaption id="vsas-caption"><strong>Detecting stagnation.</strong> Follow the score alongside four policies. Brief pauses can occur even in successful runs. Sustained high scores accumulate until the detector raises an alarm.</figcaption>
       </figure>
+      <figure id="avs-rollout" class="rollout">
+        <video controls playsinline preload="none" poster="assets/avs-poster.jpg" aria-label="Baseline and AVS recovery rollouts" aria-describedby="avs-caption" width="1500" height="848">
+          <source src="videos/quali_avs.mp4" type="video/mp4">
+          <a href="videos/quali_avs.mp4">Download the AVS video</a>
+        </video>
+        <figcaption id="avs-caption"><strong>Escaping stagnation.</strong> Both runs share the same history up to the fork. Watch how attention shifts and the stagnation score falls when Amplified Visual State (AVS) is switched on.</figcaption>
+      </figure>
     </section>
 
-    <section class="section wrap" id="method" aria-labelledby="method-title">
-      <h2 id="method-title">How it works</h2>
-      <div class="columns">
-        <div><h3>Detect with VSAS</h3><p>At each decision, compare the visual features and action-related attention with their recent history. When both change little, the stagnation score rises. Accumulating this evidence over time distinguishes a brief pause from a persistent loop.</p></div>
-        <div><h3>Steer with AVS</h3><p>Use the previous score to amplify the difference between the current visual features and their moving average. This makes small changes from earlier attempts more salient to the frozen policy. Both methods run without additional training and use a single forward pass per decision.</p></div>
-      </div>
-      <figure class="diagram"><a href="assets/method.jpg" aria-label="Open the full-size method figure"><img loading="lazy" src="assets/method.jpg" width="2900" height="1014" alt="Method diagram showing how changes in visual state and attention produce a score that drives a failure alarm and gates visual-state amplification."></a></figure>
-    </section>
-
-    <section class="section wrap" id="results" aria-labelledby="results-title">
-      <h2 id="results-title">What changes in practice?</h2>
-      <div class="results-grid">
-        <div class="measures">
-          <div><h3>98.8–99.4% <small>AUROC</small></h3><p>VSAS failure detection across four VLA policies on LIBERO-ID.</p></div>
-          <div><h3>+1.5–2.1 <small>percentage points</small></h3><p>Gain in LIBERO-ID task success with AVS across the same four policies.</p></div>
-          <div><h3>49.0% → 65.6%</h3><p>Average task success for GR00T N1.7 on a real UR10e, evaluated over 24 trials per task.</p></div>
-        </div>
-        <figure class="real"><a href="assets/real-robot.jpg" aria-label="Open the full-size real-robot task sequences"><img loading="lazy" src="assets/real-robot.jpg" width="2900" height="1836" alt="UR10e task sequences showing lemon pick-and-place, fruit placement, cube stacking and tape hanging."></a><figcaption>AVS improved success on all four real-robot tasks.</figcaption></figure>
-      </div>
-    </section>
   </main>
-  <footer class="wrap"><span>VSAS · Seoul National University</span><a href="mailto:jonghyunchoi@snu.ac.kr">Corresponding author ↗</a></footer>
+  <footer>Correspondence to <a href="mailto:jonghyunchoi@snu.ac.kr">Jonghyun Choi</a></footer>
 </body>
 </html>
