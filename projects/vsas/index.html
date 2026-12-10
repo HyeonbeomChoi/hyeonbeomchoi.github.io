@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual State-Attention Stagnation for Detecting and Escaping VLA Failures</title>
+  <meta name="description" content="VSAS detects when a robot policy gets stuck. Amplified Visual State helps it escape, using one forward pass per decision and no additional training.">
+  <meta name="theme-color" content="#f8f9f6">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rollouts.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="wordmark" href="#main">VSAS</a>
+      <nav aria-label="Page sections"><a href="#rollouts">Rollouts</a><a href="#method">Method</a><a href="#results">Results</a></nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="intro wrap" aria-labelledby="paper-title">
+      <h1 id="paper-title">Visual State-Attention Stagnation <span>for Detecting and Escaping VLA Failures</span></h1>
+      <p class="authors"><a href="https://hyeonbeomchoi.github.io/">Hyeonbeom Choi</a><a href="https://dcahn12.github.io/">Daechul Ahn</a><a href="https://twkang43.github.io/">Taewook Kang</a><a href="https://ppolon.github.io/">Jonghyun Choi</a></p>
+      <p class="affiliation">Seoul National University</p>
+      <p class="lede">When a robot repeats an ineffective action, both its visual features and its attention can get stuck. We track these changes to detect failure and amplify subtle visual motion to help the robot recover.</p>
+      <a class="paper-link" href="assets/vsas-paper.pdf">Read the paper <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="viewer wrap" id="rollouts" aria-label="Qualitative rollouts">
+      <div class="switcher" aria-label="Choose a rollout" role="group" hidden>
+        <button type="button" aria-pressed="true" aria-controls="avs-rollout">Escape with AVS</button>
+        <button type="button" aria-pressed="false" aria-controls="vsas-rollout">Detect with VSAS</button>
+      </div>
+      <figure id="avs-rollout" class="rollout">
+        <video controls playsinline preload="none" poster="assets/avs-poster.jpg" aria-label="Baseline and AVS recovery rollouts" aria-describedby="avs-caption" width="1500" height="848">
+          <source src="videos/quali_avs.mp4" type="video/mp4">
+          <a href="videos/quali_avs.mp4">Download the AVS video</a>
+        </video>
+        <figcaption id="avs-caption"><strong>Escaping stagnation.</strong> Both runs share the same history up to the fork. Watch how attention shifts and the stagnation score falls when Amplified Visual State (AVS) is switched on.</figcaption>
+      </figure>
+      <figure id="vsas-rollout" class="rollout">
+        <video controls playsinline preload="none" poster="assets/vsas-poster.jpg" aria-label="Successful and stagnating rollouts across four policies" aria-describedby="vsas-caption" width="1500" height="848">
+          <source src="videos/quali_vsas.mp4" type="video/mp4">
+          <a href="videos/quali_vsas.mp4">Download the VSAS video</a>
+        </video>
+        <figcaption id="vsas-caption"><strong>Detecting stagnation.</strong> Follow the score alongside four policies. Brief pauses can occur even in successful runs. Sustained high scores accumulate until the detector raises an alarm.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section wrap" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How it works</h2>
+      <div class="columns">
+        <div><h3>Detect with VSAS</h3><p>At each decision, compare the visual features and action-related attention with their recent history. When both change little, the stagnation score rises. Accumulating this evidence over time distinguishes a brief pause from a persistent loop.</p></div>
+        <div><h3>Steer with AVS</h3><p>Use the previous score to amplify the difference between the current visual features and their moving average. This makes small changes from earlier attempts more salient to the frozen policy. Both methods run without additional training and use a single forward pass per decision.</p></div>
+      </div>
+      <figure class="diagram"><a href="assets/method.jpg" aria-label="Open the full-size method figure"><img loading="lazy" src="assets/method.jpg" width="2900" height="1014" alt="Method diagram showing how changes in visual state and attention produce a score that drives a failure alarm and gates visual-state amplification."></a></figure>
+    </section>
+
+    <section class="section wrap" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">What changes in practice?</h2>
+      <div class="results-grid">
+        <div class="measures">
+          <div><h3>98.8–99.4% <small>AUROC</small></h3><p>VSAS failure detection across four VLA policies on LIBERO-ID.</p></div>
+          <div><h3>+1.5–2.1 <small>percentage points</small></h3><p>Gain in LIBERO-ID task success with AVS across the same four policies.</p></div>
+          <div><h3>49.0% → 65.6%</h3><p>Average task success for GR00T N1.7 on a real UR10e, evaluated over 24 trials per task.</p></div>
+        </div>
+        <figure class="real"><a href="assets/real-robot.jpg" aria-label="Open the full-size real-robot task sequences"><img loading="lazy" src="assets/real-robot.jpg" width="2900" height="1836" alt="UR10e task sequences showing lemon pick-and-place, fruit placement, cube stacking and tape hanging."></a><figcaption>AVS improved success on all four real-robot tasks.</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>VSAS · Seoul National University</span><a href="mailto:jonghyunchoi@snu.ac.kr">Corresponding author ↗</a></footer>
+</body>
+</html>
