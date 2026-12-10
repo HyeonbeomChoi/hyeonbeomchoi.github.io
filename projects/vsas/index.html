@@ -13,36 +13,49 @@
   <a class="skip" href="#main">Skip to content</a>
   <main id="main">
     <header class="intro wrap">
-      <h1>Visual State-Attention Stagnation for Detecting and Escaping VLA Failures</h1>
+      <h1>Visual State-Attention Stagnation <span>for Detecting and Escaping VLA Failures</span></h1>
+      <p class="venue">arXiv 2026</p>
       <p class="authors"><a href="https://hyeonbeomchoi.github.io/">Hyeonbeom Choi</a>, <a href="https://dcahn12.github.io/">Daechul Ahn</a>, <a href="https://twkang43.github.io/">Taewook Kang</a>, <a href="https://ppolon.github.io/">Jonghyun Choi</a></p>
       <p class="affiliation">Seoul National University</p>
-      <a class="paper-link" href="assets/vsas-paper.pdf">Paper (PDF)</a>
+      <div class="resources">
+        <button type="button" disabled>
+          <img src="assets/arxiv.svg" width="16" height="16" alt="">
+          arXiv <span>Coming Soon</span>
+        </button>
+        <button type="button" disabled>
+          <img src="assets/github.svg" width="16" height="16" alt="">
+          Code <span>Coming Soon</span>
+        </button>
+      </div>
     </header>
 
-    <section class="abstract" aria-labelledby="abstract-title">
-      <div class="wrap">
-        <h2 id="abstract-title">Abstract</h2>
-        <p>A vision-language-action policy can get stuck repeating an action that makes little progress. We find that both its visual features and its action-related attention change little during these loops. We use this signal to detect failures and to steer the policy by amplifying subtle changes in its visual features. Both methods run without additional training and use one forward pass per decision.</p>
-      </div>
+    <section class="summary wrap" aria-labelledby="summary-title">
+      <h2 id="summary-title">TL;DR</h2>
+      <p>When a vision-language-action policy gets stuck, its visual state and attention barely change. We detect persistent stagnation and amplify small visual-state changes to help the policy escape. Both methods use one forward pass per decision and require no additional training.</p>
     </section>
 
-    <section class="section wrap" aria-labelledby="stagnation-title">
-      <h2 id="stagnation-title">Visual State-Attention Stagnation</h2>
-      <p>A blocked gripper or a near-zero action leaves the scene almost unchanged. On the next decision, the policy sees much the same scene, attends to the same regions, and can repeat the same ineffective action. We call this joint persistence <strong>Visual State-Attention Stagnation (VSAS)</strong>.</p>
-      <figure class="teaser">
+    <section class="section wrap motivation" aria-labelledby="stagnation-title">
+      <div>
+        <h2 id="stagnation-title">Motivation</h2>
+        <p>When a gripper is blocked or barely moves, the scene changes little. The policy may then attend to the same regions and repeat the same action.</p>
+        <p>We call this joint persistence of the visual state and action-related attention <strong>Visual State-Attention Stagnation (VSAS)</strong>.</p>
+      </div>
+      <figure>
         <a href="assets/figure-1.jpg"><img src="assets/figure-1.jpg" width="1537" height="1550" alt="Two examples of ineffective actions above a diagram tracing the loop from an unchanged scene to repeated visual attention and action."></a>
-        <figcaption><b>Figure 1.</b> A repeated action can recreate the conditions that led the policy to choose it.</figcaption>
+        <figcaption><b>Figure 1.</b> Blocked and near-zero motions can trap the policy in a perception–action loop.</figcaption>
       </figure>
     </section>
 
     <section class="section wrap" id="method" aria-labelledby="method-title">
-      <h2 id="method-title">Detecting and escaping stagnation</h2>
-      <p><strong>Detection.</strong> At each decision, we compare the visual features and attention with their recent history. When both change little, the stagnation score rises. The detector accumulates these scores and raises an alarm when stagnation persists.</p>
-      <p><strong>Recovery.</strong> Amplified Visual State (AVS) uses the previous decision’s score to amplify the difference between current visual features and their moving average. This helps the policy respond to small changes caused by its earlier attempts.</p>
-      <figure class="diagram">
+      <h2 id="method-title">Approach</h2>
+      <figure>
         <a href="assets/method.jpg"><img loading="lazy" src="assets/method.jpg" width="2900" height="1014" alt="A shared stagnation score feeds a cumulative failure detector and controls how much visual change is amplified before the policy predicts its next action."></a>
-        <figcaption><b>Figure 2.</b> The same score drives the failure alarm and controls the strength of AVS.</figcaption>
+        <figcaption><b>Figure 2.</b> A single stagnation score guides failure detection and steering.</figcaption>
       </figure>
+      <div class="method-details">
+        <p><strong>Detection.</strong> The stagnation score is high when both the visual state and attention stay close to their moving averages. The detector accumulates evidence across decisions and raises an alarm when it crosses a calibrated threshold.</p>
+        <p><strong>Recovery.</strong> Amplified Visual State (AVS) amplifies the difference between the current visual state and its moving average. The previous decision’s score controls the strength of amplification.</p>
+      </div>
     </section>
 
     <section class="section wrap" id="results" aria-labelledby="results-title">
@@ -57,11 +70,11 @@
           <tr><th scope="row">Task success with AVS</th><td>Real UR10e, GR00T N1.7</td><td>49.0% → 65.6%</td></tr>
         </tbody>
       </table>
-      <p class="table-note">Gains are in percentage points (pp). Real-robot success is averaged over four tasks with 24 trials per task.</p>
+      <p class="table-note">pp = percentage points. Real-robot success rates are averages over four tasks, with 24 trials per task.</p>
     </section>
 
     <section class="section wrap" id="rollouts" aria-labelledby="rollouts-title">
-      <h2 id="rollouts-title">Qualitative rollouts</h2>
+      <h2 id="rollouts-title">Qualitative results</h2>
       <div class="switcher" aria-label="Choose a rollout" role="group" hidden>
         <button type="button" aria-pressed="true" aria-controls="vsas-rollout">Detect with VSAS</button>
         <button type="button" aria-pressed="false" aria-controls="avs-rollout">Escape with AVS</button>
@@ -71,18 +84,17 @@
           <source src="videos/quali_vsas.mp4" type="video/mp4">
           <a href="videos/quali_vsas.mp4">Download the VSAS video</a>
         </video>
-        <figcaption id="vsas-caption"><strong>Detecting stagnation.</strong> Follow the score alongside four policies. Brief pauses can occur even in successful runs. Sustained high scores accumulate until the detector raises an alarm.</figcaption>
+        <figcaption id="vsas-caption"><strong>Detecting stagnation.</strong> Across four policies, successful runs can show brief spikes in stagnation. Persistent stagnation triggers a failure alarm.</figcaption>
       </figure>
       <figure id="avs-rollout" class="rollout">
         <video controls playsinline preload="none" poster="assets/avs-poster.jpg" aria-label="Baseline and AVS recovery rollouts" aria-describedby="avs-caption" width="1500" height="848">
           <source src="videos/quali_avs.mp4" type="video/mp4">
           <a href="videos/quali_avs.mp4">Download the AVS video</a>
         </video>
-        <figcaption id="avs-caption"><strong>Escaping stagnation.</strong> Both runs share the same history up to the fork. Watch how attention shifts and the stagnation score falls when Amplified Visual State (AVS) is switched on.</figcaption>
+        <figcaption id="avs-caption"><strong>Escaping stagnation.</strong> The two runs share the same history until AVS is enabled in one. With AVS, attention shifts and the stagnation score falls.</figcaption>
       </figure>
     </section>
 
   </main>
-  <footer>Correspondence to <a href="mailto:jonghyunchoi@snu.ac.kr">Jonghyun Choi</a></footer>
 </body>
 </html>
