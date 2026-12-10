@@ -38,7 +38,6 @@ h1 { max-width: 900px; margin-inline: auto; font-size: clamp(2.15rem, 4.2vw, 3.1
 .affiliation { margin-top: .2rem; color: var(--muted); font-size: .95rem; }
 .resources { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
 .resources button { display: inline-flex; align-items: center; gap: .38rem; padding: .4rem .85rem; border: 1px solid var(--rule); border-radius: 4px; background: #fafaf8; color: #30302c; font: 600 .88rem/1.6 "Noto Sans", Arial, sans-serif; }
-.resources img { width: 1rem; height: 1rem; object-fit: contain; }
 .resources span { color: var(--muted); font-size: .75rem; font-weight: 400; }
 
 .summary { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: baseline; padding: 1.6rem 0; border-block: 1px solid var(--rule); }
@@ -47,7 +46,7 @@ h1 { max-width: 900px; margin-inline: auto; font-size: clamp(2.15rem, 4.2vw, 3.1
 .section { margin-top: clamp(2.5rem, 5.5vw, 4.8rem); }
 .section + .section { border-top: 1px solid var(--rule); padding-top: clamp(2rem, 4vw, 3.25rem); }
 .section h2 { font-size: clamp(2rem, 3.4vw, 2.6rem); line-height: 1.15; letter-spacing: -.035em; margin-bottom: 1.3rem; }
-.motivation { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.motivation { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; }
 .motivation p + p { margin-top: .9rem; }
 figure a { display: block; cursor: zoom-in; }
 img, video { display: block; width: 100%; height: auto; }
